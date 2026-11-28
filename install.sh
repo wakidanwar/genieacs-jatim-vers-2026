@@ -233,9 +233,10 @@ install_tree_refresh() {
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 */30 * * * * root /usr/bin/python3 ${REPO_DIR}/scripts/refresh-tree-staggered.py >> /var/log/genieacs-tree-refresh.log 2>&1
+15,45 * * * * root /usr/bin/python3 ${REPO_DIR}/scripts/check-remote-wan.py >> /var/log/genieacs-remote-wan-check.log 2>&1
 EOF
   chmod 644 /etc/cron.d/genieacs-tree-refresh
-  ok "Refresh pohon parameter bertahap terpasang"
+  ok "Refresh pohon parameter bertahap + pemeriksa remote WAN terpasang"
 }
 
 restart_all() {
