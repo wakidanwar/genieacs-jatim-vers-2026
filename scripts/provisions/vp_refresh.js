@@ -3,10 +3,10 @@
 // nilai VP lama/stale pada banyak ONT tidak pernah diperbarui saat inform.
 // Preset "vp_refresh" menjalankan provision ini pada channel default setiap inform.
 
-const daily = Date.now(86400000);
-const hourly = Date.now(3590000);
-const update = Date.now(60000);
-const minutes = Date.now(60000);
+const daily = Date.now() - 86400000;
+const hourly = Date.now() - 3600000;
+const update = Date.now() - 600000;
+const minutes = Date.now() - 300000;
 
 function deviceIdValue(name) {
   try {
@@ -55,5 +55,5 @@ declare("VirtualParameters.superPassword", {path: daily, value: daily});
 // Router (TOTOLINK/ZIONCOM, TP-Link/Archer, MikroTik, RAISECOM) dilewati.
 const routerRe = /TOTOLINK|ZIONCOM|TP-LINK|TP-Link|Archer|MikroTik|RAISECOM|Raisecom/i;
 if (!routerRe.test(String(merk)) && !routerRe.test(String(tipe))) {
-  try { declare("InternetGatewayDevice.WANDevice.1.", {path: daily}); } catch (e) {}
+  try { declare("InternetGatewayDevice.WANDevice.1.", {path: Date.now() - 604800000}); } catch (e) {}
 }
