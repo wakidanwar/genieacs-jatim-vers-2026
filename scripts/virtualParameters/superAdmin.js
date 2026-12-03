@@ -1,7 +1,7 @@
 // 2026-11-24: superAdmin = USERNAME super admin (BUKAN password)
 // Script lama adalah salinan superPassword.js sehingga kolom "Super Admin" di UI
 // menampilkan password device (superoem, bumin3t@2020, dll).
-// Sesuai keputusan: baca path username super admin per vendor, fallback "N/A".
+// Sesuai keputusan: baca path username super admin per vendor, fallback kosong jika tidak ada.
 // === TOTOLINK compat: hindari fault CWMP 9003 pada path vendor/root yang tak didukung ===
 const __merkInfo = declare('DeviceID.Manufacturer', {value: 1});
 const __merk = (__merkInfo && __merkInfo.value && __merkInfo.value[0]) || '';
@@ -9,7 +9,7 @@ const __tipeInfo = declare('DeviceID.ProductClass', {value: 1});
 const __tipe = (__tipeInfo && __tipeInfo.value && __tipeInfo.value[0]) || '';
 const __isTotolink = String(__tipe).indexOf('TOTOLINK') >= 0 || __merk === 'ZIONCOM' || __merk === 'TOTOLINK';
 if (__isTotolink) {
-  return {writable: false, value: ['N/A', 'xsd:string']};
+  return {writable: false, value: ['', 'xsd:string']};
 }
 
 // Path username super admin per vendor (bukan username admin biasa)
@@ -52,4 +52,4 @@ if (args[1].value) {
   }
 }
 
-return {writable: true, value: [m || 'N/A', 'xsd:string']};
+return {writable: true, value: [m || '', 'xsd:string']};
