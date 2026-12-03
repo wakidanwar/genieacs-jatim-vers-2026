@@ -11,7 +11,6 @@ if [[ ! -d "$PUBLIC" ]]; then
   exit 1
 fi
 
-UI_BIN="/usr/lib/node_modules/genieacs/bin/genieacs-ui"
 JS_FILE=$(ls "$PUBLIC"/app-*.js 2>/dev/null | head -1 || true)
 CSS_FILE=$(ls "$PUBLIC"/app-*.css 2>/dev/null | head -1 || true)
 ICON_FILE=$(ls "$PUBLIC"/icons-*.svg 2>/dev/null | head -1 || true)
@@ -26,7 +25,6 @@ mkdir -p /root/backups/genieacs-ui-reapply-$ts
 cp "$JS_FILE" "/root/backups/genieacs-ui-reapply-$ts/$(basename "$JS_FILE").bak"
 cp "$CSS_FILE" "/root/backups/genieacs-ui-reapply-$ts/$(basename "$CSS_FILE").bak"
 [[ -n "$ICON_FILE" ]] && cp "$ICON_FILE" "/root/backups/genieacs-ui-reapply-$ts/$(basename "$ICON_FILE").bak"
-[[ -f "$UI_BIN" ]] && cp "$UI_BIN" "/root/backups/genieacs-ui-reapply-$ts/$(basename "$UI_BIN").bak"
 
 # Install local assets (logo, bootstrap, icons with view icon)
 mkdir -p "$PUBLIC/assets/bootstrap" "$PUBLIC/assets"
@@ -72,10 +70,6 @@ append_if_missing "Modern UI - Phase 2 ("                     "$ROOT_DIR/ui/css/
 append_if_missing "Modern UI - Phase 2.5"                     "$ROOT_DIR/ui/css/phase2-5-modern.css"
 append_if_missing "Modern UI - Phase 2.6"                     "$ROOT_DIR/ui/css/phase2-6-compact-tables.css"
 append_if_missing "Modern UI - Phase 2.7"                     "$ROOT_DIR/ui/css/phase2-7-filter-bar.css"
-append_if_missing "Modern UI - Phase 3A"                     "$ROOT_DIR/ui/css/phase3-responsive.css"
-
-echo "== Apply viewport meta (UI bin template) =="
-python3 "$ROOT_DIR/ui/scripts/apply_viewport_meta.py" "$UI_BIN" || true
 
 echo "== Apply filter-contains (JS + DB) =="
 run_patch_script "$ROOT_DIR/ui/patches/apply_filter_contains.js"
