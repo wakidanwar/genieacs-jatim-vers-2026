@@ -34,9 +34,12 @@ HTTP_TIMEOUT = int(os.environ.get("TREE_REFRESH_HTTP_TIMEOUT", "30"))
 
 QUERY = r"""
 var out = [];
+var router = /TOTOLINK|ZIONCOM|TP-LINK|TP-Link|Archer|MikroTik|RAISECOM|Raisecom|BTPON|BT-601EB|Chima/i;
 var online = new Date(Date.now() - %d * 60000);
 db.devices.find({}).forEach(function(d) {
   if (!d._lastInform || d._lastInform < online) return;
+  if (router.test(String(d._deviceId._Manufacturer || ''))) return;
+  if (router.test(String(d._deviceId._ProductClass || ''))) return;
   if (db.tasks.countDocuments({device: d._id})) return;
   if (db.faults.countDocuments({device: d._id})) return;
   out.push(d._id);
@@ -50,6 +53,20 @@ db.faults.find({channel: {$regex: '^task_'}}).forEach(function(f) {
   if (out.indexOf(f.device) < 0) out.push(f.device);
 });
 print(out.join("\n"));
+"""
+
+CLEANUP_QUERY = r"""
+var dev = %s;
+var tids = db.tasks.find({device: dev, name: 'refreshObject', objectName: ''}).toArray().map(function(t){return 'task_' + String(t._id);});
+db.tasks.deleteMany({device: dev, name: 'refreshObject', objectName: ''});
+if (tids.length) {
+  db.faults.deleteMany({device: dev, channel: {$in: tids}});
+} else {
+  // fallback: remove stale task_* faults only when no non-refreshObject task exists
+  if (db.tasks.countDocuments({device: dev, name: {$ne: 'refreshObject'}}) === 0) {
+    db.faults.deleteMany({device: dev, channel: {$regex: '^task_'}});
+  }
+}
 """
 
 MIN_TIME = datetime.min.replace(tzinfo=timezone.utc)
@@ -68,6 +85,15 @@ def candidates():
 
 def failed_devices():
     return mongosh(FAILED_QUERY)
+
+
+def cleanup_failed_task(device_id):
+    # Only clean stale refreshObject task/fault created by this watchdog.
+    script = CLEANUP_QUERY % (json.dumps(device_id),)
+    try:
+        mongosh(script)
+    except Exception:
+        pass
 
 
 def load_state():
@@ -176,6 +202,7 @@ def main():
             "failures": failures,
         }
         changed = True
+        cleanup_failed_task(device_id)
         print("backoff %s failures=%d hari=%d" % (device_id, failures, FAILURE_BACKOFF_DAYS))
 
     ids = [
